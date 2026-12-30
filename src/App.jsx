@@ -5,7 +5,6 @@ import {
   WifiOff,
   AlertTriangle,
   Sparkles,
-  Download,
   Info,
   X,
   CloudSun,
@@ -50,7 +49,6 @@ export default function App() {
   const [isOnline, setIsOnline] = useState(() =>
     typeof navigator !== 'undefined' ? navigator.onLine : true,
   );
-  const [installPrompt, setInstallPrompt] = useState(null);
   const [activeTab, setActiveTab] = useState('weather'); // 'weather' | 'disasters'
   const [disasterData, setDisasterData] = useState(null);
   const [isLoadingDisasters, setIsLoadingDisasters] = useState(false);
@@ -84,21 +82,6 @@ export default function App() {
     return () => {
       window.removeEventListener('online', handleOnline);
       window.removeEventListener('offline', handleOffline);
-    };
-  }, []);
-
-  // Capture PWA beforeinstallprompt event
-  useEffect(() => {
-    const handlePrompt = (e) => {
-      e.preventDefault();
-      setInstallPrompt(e);
-    };
-    const handleInstalled = () => setInstallPrompt(null);
-    window.addEventListener('beforeinstallprompt', handlePrompt);
-    window.addEventListener('appinstalled', handleInstalled);
-    return () => {
-      window.removeEventListener('beforeinstallprompt', handlePrompt);
-      window.removeEventListener('appinstalled', handleInstalled);
     };
   }, []);
 
@@ -356,16 +339,6 @@ export default function App() {
     loadWeatherForLocation(city, { saveRecent: true });
   };
 
-  const handleInstallClick = async () => {
-    if (!installPrompt) return;
-    installPrompt.prompt();
-    try {
-      await installPrompt.userChoice;
-    } finally {
-      setInstallPrompt(null);
-    }
-  };
-
   return (
     <div
       className={`relative min-h-screen min-h-[100dvh] text-white flex flex-col ${
@@ -495,17 +468,6 @@ export default function App() {
               >
                 <Sparkles size={15} className={motionEnabled ? 'animate-gentle-bob' : ''} />
               </button>
-
-              {installPrompt && (
-                <button
-                  type="button"
-                  onClick={handleInstallClick}
-                  className="h-10 px-3 rounded-2xl bg-sky-400/25 hover:bg-sky-400/35 border border-sky-200/35 backdrop-blur-xl inline-flex items-center gap-1.5 text-xs font-semibold text-white transition-all cursor-pointer"
-                >
-                  <Download size={14} />
-                  <span>Install</span>
-                </button>
-              )}
             </div>
 
             {/* Desktop °C / °F toggle */}
